@@ -34,6 +34,18 @@
     gtag('config', 'G-TH630E64ZM');
   </script>
 
+  <!-- Apply the saved or system theme before first paint, to avoid a flash -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -49,9 +61,9 @@
       --ink-2:     #4a4743;
       --ink-3:     #85807a;
       --rule:      #e4e0d8;
-      --accent:    #1f4e8c;
-      --accent-2:  #163a6a;
-      --accent-bg: #e8eef7;
+      --accent:    #8c2f39;
+      --accent-2:  #6e222b;
+      --accent-bg: #f6e9ea;
       --award:     #8a5a00;
       --award-bg:  #fbf1dc;
       --tile:      #ffffff;
@@ -62,21 +74,38 @@
 
       --w: 780px;
     }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"]  { color-scheme: dark; }
+    /* Dark tokens: used when the visitor picks dark, or when the system is dark and they have not picked light */
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --bg:        #141413;
         --bg-soft:   #1d1c1a;
         --ink:       #ecebe7;
         --ink-2:     #b9b5ae;
         --ink-3:     #8a857e;
         --rule:      #2e2c29;
-        --accent:    #8fb3e8;
-        --accent-2:  #b5cdf1;
-        --accent-bg: #1f2a3a;
+        --accent:    #e39aa2;
+        --accent-2:  #f0bfc4;
+        --accent-bg: #3a1f22;
         --award:     #e7c27a;
         --award-bg:  #2e2615;
         --tile:      #f6f5f2;
       }
+    }
+    :root[data-theme="dark"] {
+      --bg:        #141413;
+      --bg-soft:   #1d1c1a;
+      --ink:       #ecebe7;
+      --ink-2:     #b9b5ae;
+      --ink-3:     #8a857e;
+      --rule:      #2e2c29;
+      --accent:    #e39aa2;
+      --accent-2:  #f0bfc4;
+      --accent-bg: #3a1f22;
+      --award:     #e7c27a;
+      --award-bg:  #2e2615;
+      --tile:      #f6f5f2;
     }
 
     /* ================================================================
@@ -114,6 +143,18 @@
     .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 3.25rem; gap: 1rem; }
     .brand { font-family: var(--serif); font-size: 1.2rem; font-weight: 500; color: var(--ink); white-space: nowrap; }
     .brand:hover { color: var(--ink); text-decoration: none; }
+    .topnav { margin-left: auto; }
+    .theme-toggle {
+      flex: none; display: inline-flex; align-items: center; justify-content: center;
+      width: 2rem; height: 2rem; border: 1px solid var(--rule); border-radius: 999px;
+      background: transparent; color: var(--ink-2); cursor: pointer;
+    }
+    .theme-toggle[hidden] { display: none; }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    .theme-toggle svg { width: 1rem; height: 1rem; }
+    .theme-toggle .icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
     .topnav { display: flex; gap: 1.4rem; font-size: 0.875rem; overflow-x: auto; scrollbar-width: none; }
     .topnav::-webkit-scrollbar { display: none; }
     .topnav a { color: var(--ink-2); white-space: nowrap; }
@@ -168,12 +209,17 @@
       color: var(--ink);
     }
     .bio { margin-top: 1.4rem; }
-    .bio p { color: var(--ink-2); margin-bottom: 0.8rem; }
+    .bio p { color: var(--ink); margin-bottom: 0.8rem; }
     .bio p strong { color: var(--ink); }
-    .bio p.seeking {
-      margin-top: 1rem; padding: 0.7rem 0.95rem; border-left: 3px solid var(--accent);
-      background: var(--accent-bg); border-radius: 0 6px 6px 0; color: var(--ink-2);
+    .bio .seeking {
+      margin-top: 1rem; padding: 0.1rem 0 0.1rem 0.95rem; border-left: 3px solid var(--accent);
+      color: var(--ink);
     }
+    .bio .seeking p { margin-bottom: 0.3rem; }
+    .bio .seeking p:last-child { margin-bottom: 0; }
+    .bio .seeking ul { margin: 0 0 0.4rem 1.2rem; }
+    .bio .seeking li { margin-bottom: 0.1rem; }
+    .bio .seeking li::marker { color: var(--accent); }
     .photo {
       width: 168px; height: 168px; border-radius: 50%; object-fit: cover;
       border: 1px solid var(--rule);
@@ -207,7 +253,7 @@
     ================================================================ */
     .news li { display: grid; grid-template-columns: 5.2rem 1fr; gap: 1rem; padding: 0.4rem 0; }
     .news time { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-3); padding-top: 0.15rem; }
-    .news span { color: var(--ink-2); }
+    .news span { color: var(--ink); }
     .news span strong { color: var(--ink); }
     .more {
       margin-top: 0.6rem; background: none; border: 0; cursor: pointer;
@@ -218,7 +264,7 @@
     /* ================================================================
        Research
     ================================================================ */
-    .lede { color: var(--ink-2); margin-bottom: 1.5rem; }
+    .lede { color: var(--ink); margin-bottom: 1.5rem; }
     .themes { display: grid; gap: 2rem; }
     .theme { border-top: 1px solid var(--rule); padding-top: 1.1rem; }
     .theme h3 { font-size: 1.3rem; }
@@ -234,7 +280,7 @@
     .earlier li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); }
     .theme h3 { margin: 0.15rem 0 0.4rem; line-height: 1.3; }
     .theme .q { font-family: var(--serif); font-style: italic; color: var(--ink-2); font-size: 1.02rem; line-height: 1.45; margin-bottom: 0.6rem; }
-    .theme ul { font-size: 0.875rem; color: var(--ink-2); }
+    .theme ul { font-size: 0.875rem; color: var(--ink); }
     .theme li { padding-left: 0.9rem; position: relative; margin-bottom: 0.3rem; }
     .theme li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); }
     .theme li { margin-bottom: 0.55rem; }
@@ -294,17 +340,16 @@
     .exp .tile { margin-top: 0.05rem; }
     .exp-role { font-weight: 600; }
     .exp-org { font-size: 0.875rem; color: var(--ink-2); }
-    .exp ul { margin-top: 0.3rem; font-size: 0.85rem; color: var(--ink-2); }
+    .exp ul { margin-top: 0.3rem; font-size: 0.85rem; color: var(--ink); }
     .exp li { margin-bottom: 0.15rem; }
 
     /* ================================================================
        Misc
     ================================================================ */
-    .misc { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 2.25rem; }
+    .misc { display: grid; grid-template-columns: 1fr; gap: 1.75rem; }
     .misc h3 { font-size: 1.05rem; margin-bottom: 0.5rem; }
-    .misc li { font-size: 0.875rem; color: var(--ink-2); margin-bottom: 0.45rem; line-height: 1.5; }
+    .misc li { font-size: 0.875rem; color: var(--ink); margin-bottom: 0.45rem; line-height: 1.5; }
     .misc li strong { color: var(--ink); }
-    .misc .wide { grid-column: 1 / -1; }
     .misc .k { color: var(--ink-3); }
 
     /* ================================================================
@@ -322,7 +367,6 @@
       .intro-grid { grid-template-columns: 1fr; grid-template-areas: "photo" "main" "orgs"; grid-template-rows: auto; row-gap: 1.25rem; }
       .photo { width: 112px; height: 112px; }
       .orgs { margin-top: 0.4rem; }
-      .misc { grid-template-columns: 1fr; }
       .org-list { gap: 0.8rem; }
       .seg { border: 0; padding: 0; gap: 0.35rem; }
       .seg button { border: 1px solid var(--rule); }
@@ -353,6 +397,10 @@
         <a href="#misc">Misc</a>
         <a href="assets/cv.pdf" target="_blank" rel="noopener">CV</a>
       </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" hidden>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
     </div>
   </header>
 
@@ -375,23 +423,27 @@
             <div class="bio">
               <p>
                 I am a fourth-year PhD candidate at UCL, supervised by Prof. <a href="https://sites.google.com/site/emineyilmaz/" target="_blank" rel="noopener">Emine Yilmaz</a>
-                and Dr. <a href="https://edgar.meij.pro/" target="_blank" rel="noopener">Edgar Meij</a>. My research focuses on <strong>self-improving LLM agentic systems</strong>,
-                built on two coupled directions, <strong>optimization</strong> and <strong>evaluation</strong>. I also work on
-                <strong>agent discovery</strong>, finding the right agents to build these systems.
+                and Dr. <a href="https://edgar.meij.pro/" target="_blank" rel="noopener">Edgar Meij</a>. My research focuses on self-improving LLM agentic systems,
+                built on two coupled directions, optimization and evaluation. I also work on
+                agent discovery, finding the right agents to build these systems.
               </p>
               <p>
-                Alongside my PhD, I work closely with industry. I am currently an <strong>Applied Scientist Intern at Amazon</strong> (London),
-                and previously interned at <strong>Microsoft</strong> (Cambridge) and twice at <strong>Bloomberg AI</strong> (London).
+                Alongside my PhD, I work closely with industry. I am currently an Applied Scientist Intern at Amazon (London),
+                and previously interned at Microsoft (Cambridge) and twice at Bloomberg AI (London).
               </p>
               <p>
                 I was a Bloomberg Data Science PhD Fellow (2023&ndash;2026), and my research has also been supported by
                 NVIDIA and OpenAI. Before my PhD, I received my M.S. and B.S. in Software Engineering from Sun Yat-sen University.
               </p>
-              <p class="seeking">
-                <strong>I am on the job market.</strong> I am looking for <strong>research internships in summer 2027</strong>, and for
-                <strong>research scientist, applied scientist, or academic positions starting in 2027</strong>. Feel free to reach out by
-                <a href="mailto:bin.wu.23@ucl.ac.uk">email</a>.
-              </p>
+              <div class="seeking">
+                <p><strong>On the job market.</strong> Open to:</p>
+                <ul>
+                  <li>Summer 2027 research internships</li>
+                  <li>Full-time research / applied scientist positions</li>
+                  <li>Faculty positions</li>
+                </ul>
+                <p><a href="mailto:bin.wu.23@ucl.ac.uk">Email me</a> if there is a fit.</p>
+              </div>
             </div>
 
             <div class="links">
@@ -435,30 +487,30 @@
       <div class="wrap">
         <h2>News</h2>
         <ul class="news">
-          <li><time datetime="2026-12">2026-12</time><span>Two papers (one first-author) accepted at <strong>ICLR 2027</strong>. See you in San Francisco.</span></li>
-          <li><time datetime="2026-11">2026-11</time><span>Started an applied scientist internship at <strong>Amazon</strong>, London, UK.</span></li>
-          <li><time datetime="2026-11">2026-11</time><span><strong>AgentSearchBench</strong> accepted at <strong>AAAI 2027</strong>.</span></li>
-          <li><time datetime="2026-08">2026-08</time><span>Started a research internship at <strong>Microsoft</strong>, Cambridge, UK.</span></li>
-          <li><time datetime="2026-07">2026-07</time><span><a href="https://www.bloomberg.com/company/stories/bloombergs-ai-researchers-publish-8-papers-at-acl-2026-spanning-agentic-systems-responsible-ai-and-financial-nlp/?linkId=973593915" target="_blank" rel="noopener">Bloomberg features</a> <strong>two of my ACL 2026 papers</strong> among its eight publications.</span></li>
-          <li><time datetime="2026-05">2026-05</time><span>Two papers (one first-author) accepted at <strong>ICML 2026</strong>. See you in Seoul, South Korea.</span></li>
-          <li><time datetime="2026-04">2026-04</time><span>Three main-author (1st/2nd) papers accepted at <strong>ACL 2026</strong>. See you in San Diego.</span></li>
-          <li><time datetime="2026-02">2026-02</time><span><strong>SIGIR 2026 Workshop Proposal</strong> &ldquo;AgentSearch: Indexing, Retrieval, and Ranking of AI Agents&rdquo; accepted. See you in Melbourne | Naarm, Australia.</span></li>
+          <li><time datetime="2026-12">2026-12</time><span>Two papers (one first-author) accepted at ICLR 2027. See you in San Francisco.</span></li>
+          <li><time datetime="2026-11">2026-11</time><span>Started an applied scientist internship at Amazon, London, UK.</span></li>
+          <li><time datetime="2026-11">2026-11</time><span>AgentSearchBench accepted at AAAI 2027.</span></li>
+          <li><time datetime="2026-08">2026-08</time><span>Started a research internship at Microsoft, Cambridge, UK.</span></li>
+          <li><time datetime="2026-07">2026-07</time><span><a href="https://www.bloomberg.com/company/stories/bloombergs-ai-researchers-publish-8-papers-at-acl-2026-spanning-agentic-systems-responsible-ai-and-financial-nlp/?linkId=973593915" target="_blank" rel="noopener">Bloomberg features</a> two of my ACL 2026 papers among its eight publications.</span></li>
+          <li><time datetime="2026-05">2026-05</time><span>Two papers (one first-author) accepted at ICML 2026. See you in Seoul, South Korea.</span></li>
+          <li><time datetime="2026-04">2026-04</time><span>Three main-author (1st/2nd) papers accepted at ACL 2026. See you in San Diego.</span></li>
+          <li><time datetime="2026-02">2026-02</time><span>SIGIR 2026 Workshop Proposal &ldquo;AgentSearch: Indexing, Retrieval, and Ranking of AI Agents&rdquo; accepted. See you in Melbourne | Naarm, Australia.</span></li>
         </ul>
         <ul class="news" id="news-older" hidden>
-          <li><time datetime="2026-01">2026-01</time><span>New workshop at <strong>AAAI 2026</strong>: co-organizing &ldquo;New Frontiers in Information Retrieval&rdquo;.</span></li>
-          <li><time datetime="2025-09">2025-09</time><span>Awarded the <strong>NVIDIA Academic Grant Program</strong>, with dual grants supporting LLM training (GPU-hours) and a DGX machine for inference experiments.</span></li>
-          <li><time datetime="2025-08">2025-08</time><span>Paper accepted at <strong>CIKM 2025</strong>.</span></li>
+          <li><time datetime="2026-01">2026-01</time><span>New workshop at AAAI 2026: co-organizing &ldquo;New Frontiers in Information Retrieval&rdquo;.</span></li>
+          <li><time datetime="2025-09">2025-09</time><span>Awarded the NVIDIA Academic Grant Program, with dual grants supporting LLM training (GPU-hours) and a DGX machine for inference experiments.</span></li>
+          <li><time datetime="2025-08">2025-08</time><span>Paper accepted at CIKM 2025.</span></li>
           <li><time datetime="2025-07">2025-07</time><span><a href="https://www.bloomberg.com/company/stories/bloombergs-ai-engineers-introduce-an-improved-agent-tool-calling-methodology-acl-2025/" target="_blank" rel="noopener">Tech At Bloomberg</a> features our ACL 2025 paper on improved agent tool-calling methodology.</span></li>
-          <li><time datetime="2025-06">2025-06</time><span>Started 2nd research internship at <strong>Bloomberg AI</strong>, London.</span></li>
-          <li><time datetime="2025-06">2025-06</time><span>One paper accepted at <strong>AIED 2025</strong>, which won the <strong>Best Student Paper Award</strong>.</span></li>
-          <li><time datetime="2025-05">2025-05</time><span>Two papers accepted at <strong>ACL 2025</strong>.</span></li>
-          <li><time datetime="2025-01">2025-01</time><span>One paper accepted at <strong>NAACL 2025</strong>.</span></li>
-          <li><time datetime="2024-10">2024-10</time><span>One paper accepted at <strong>NeurIPS 2024</strong>.</span></li>
-          <li><time datetime="2024-05">2024-05</time><span><a href="https://www.bloomberg.com/company/stories/introducing-the-sixth-cohort-of-bloomberg-data-science-ph-d-fellows-2023-2024/" target="_blank" rel="noopener">Tech At Bloomberg</a>: announced as sixth cohort <strong>Bloomberg Data Science PhD Fellow</strong>.</span></li>
-          <li><time datetime="2024-05">2024-05</time><span>Started 1st research internship at <strong>Bloomberg AI</strong>, London, working on automated evaluation for contextual question-answer generation.</span></li>
-          <li><time datetime="2024-02">2024-02</time><span>Awarded the <strong>OpenAI Researcher Access Program</strong> grant.</span></li>
-          <li><time datetime="2023-10">2023-10</time><span>Started PhD at <strong>University College London</strong>, supervised by Prof. Emine Yilmaz and Dr. Edgar Meij. Bloomberg Data Science PhD Fellow.</span></li>
-          <li><time datetime="2023-06">2023-06</time><span>One paper accepted at <strong>ICML 2023</strong>: &ldquo;Adaptive Compositional Continual Meta-Learning&rdquo;.</span></li>
+          <li><time datetime="2025-06">2025-06</time><span>Started 2nd research internship at Bloomberg AI, London.</span></li>
+          <li><time datetime="2025-06">2025-06</time><span>One paper accepted at AIED 2025, which won the Best Student Paper Award.</span></li>
+          <li><time datetime="2025-05">2025-05</time><span>Two papers accepted at ACL 2025.</span></li>
+          <li><time datetime="2025-01">2025-01</time><span>One paper accepted at NAACL 2025.</span></li>
+          <li><time datetime="2024-10">2024-10</time><span>One paper accepted at NeurIPS 2024.</span></li>
+          <li><time datetime="2024-05">2024-05</time><span><a href="https://www.bloomberg.com/company/stories/introducing-the-sixth-cohort-of-bloomberg-data-science-ph-d-fellows-2023-2024/" target="_blank" rel="noopener">Tech At Bloomberg</a>: announced as sixth cohort Bloomberg Data Science PhD Fellow.</span></li>
+          <li><time datetime="2024-05">2024-05</time><span>Started 1st research internship at Bloomberg AI, London, working on automated evaluation for contextual question-answer generation.</span></li>
+          <li><time datetime="2024-02">2024-02</time><span>Awarded the OpenAI Researcher Access Program grant.</span></li>
+          <li><time datetime="2023-10">2023-10</time><span>Started PhD at University College London, supervised by Prof. Emine Yilmaz and Dr. Edgar Meij. Bloomberg Data Science PhD Fellow.</span></li>
+          <li><time datetime="2023-06">2023-06</time><span>One paper accepted at ICML 2023: &ldquo;Adaptive Compositional Continual Meta-Learning&rdquo;.</span></li>
         </ul>
         <button class="more" id="news-toggle" aria-expanded="false" aria-controls="news-older">Show older news &darr;</button>
       </div>
@@ -473,9 +525,9 @@
         <h2>Research</h2>
         <p class="tagline">Building self-improving LLM agentic systems, where optimization and evaluation drive each other.</p>
         <p class="lede">
-          At the core are two tightly coupled directions, <strong>optimization</strong> (how to improve) and
-          <strong>evaluation</strong> (what to improve). Better optimization needs more reliable evaluation, and evaluation
-          exists to guide further optimization. <strong>Agent discovery</strong> supports this by finding the right agents
+          At the core are two tightly coupled directions, optimization (how to improve) and
+          evaluation (what to improve). Better optimization needs more reliable evaluation, and evaluation
+          exists to guide further optimization. Agent discovery supports this by finding the right agents
           to build the initial system.
         </p>
 
@@ -505,7 +557,7 @@
             <p class="q">How can we discover, represent, and retrieve the right AI agent for a given task, treating agents as first-class IR objects?</p>
             <ul>
               <li><a class="cite" href="#p-aaai27">Wu et al., AAAI 2027</a> Constructed AgentSearchBench, a large-scale benchmark for agent search in the wild.</li>
-              <li><a class="cite" href="#p-sigir26">Wu et al., SIGIR 2026 Workshop</a> Founded and led the <strong>SIGIR 2026 Workshop</strong> &ldquo;AgentSearch@SIGIR 26: Indexing, Retrieval, and Ranking of AI Agents&rdquo; (accepted).</li>
+              <li><a class="cite" href="#p-sigir26">Wu et al., SIGIR 2026 Workshop</a> Founded and led the SIGIR 2026 Workshop &ldquo;AgentSearch@SIGIR 26: Indexing, Retrieval, and Ranking of AI Agents&rdquo; (accepted).</li>
             </ul>
           </div>
         </div>
@@ -885,7 +937,7 @@
               <li><span class="k">Teaching assistant:</span> Information Retrieval &amp; Data Mining (COMP0084), UCL (Spring 2024, 2025)<br />Machine Learning for Data Science (CEGE0004), UCL (Spring 2024, 2025)<br />Machine Learning and Data Mining, SYSU (Spring 2022)</li>
             </ul>
           </div>
-          <div class="wide">
+          <div>
             <h3>Media Coverage</h3>
             <ul>
               <li><a href="https://www.bloomberg.com/company/stories/bloombergs-ai-researchers-publish-8-papers-at-acl-2026-spanning-agentic-systems-responsible-ai-and-financial-nlp/?linkId=973593915" target="_blank" rel="noopener">Bloomberg&rsquo;s AI researchers publish 8 papers at ACL 2026, spanning agentic systems, responsible AI and financial NLP</a> <span class="k">(Tech At Bloomberg, July 2026)</span></li>
@@ -909,6 +961,33 @@
   <script>
     (function () {
       'use strict';
+
+      // Light / dark mode toggle
+      var root = document.documentElement;
+      var tt = document.getElementById('theme-toggle');
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      function applyTheme(t) {
+        root.setAttribute('data-theme', t);
+        var label = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+        tt.setAttribute('aria-label', label);
+        tt.title = label;
+      }
+      function savedTheme() {
+        try { return localStorage.getItem('theme'); } catch (e) { return null; }
+      }
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+      tt.hidden = false;
+      tt.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+      // Follow the system setting until the visitor makes a choice
+      var onSystemChange = function (e) {
+        if (!savedTheme()) applyTheme(e.matches ? 'dark' : 'light');
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+      else if (mq.addListener) mq.addListener(onSystemChange);
 
       // Older news toggle
       var nt = document.getElementById('news-toggle');
